@@ -1,0 +1,945 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  App.tsx
+  index.css
+  main.tsx
+  types.ts
+.env.example
+.gitignore
+index.html
+metadata.json
+package.json
+README.md
+tsconfig.json
+vite.config.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/App.tsx">
+import React, { useState } from 'react';
+import { 
+  ShieldAlert, 
+  CloudSun, 
+  MapPin, 
+  Backpack, 
+  Navigation, 
+  PhoneCall, 
+  Clock, 
+  Thermometer, 
+  Wind, 
+  Droplets, 
+  Sun, 
+  Eye,
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  Calendar,
+  ChevronRight,
+  TrendingUp,
+  Map as MapIcon,
+  Tent
+} from 'lucide-react';
+import { 
+  LineChart, 
+  Line, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  AreaChart,
+  Area
+} from 'recharts';
+import { motion, AnimatePresence } from 'motion/react';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import { MOCK_PLAN, PlanData, SafetyIssue, WeatherData } from './types';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+const SectionTitle = ({ title, icon: Icon, colorClass = "text-zinc-900" }: { title: string, icon: any, colorClass?: string }) => (
+  <div className="flex items-center gap-2 mb-6">
+    <div className={cn("p-2 rounded-lg bg-zinc-100", colorClass)}>
+      <Icon size={20} />
+    </div>
+    <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+  </div>
+);
+
+const Card = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+  <div className={cn("bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm", className)}>
+    {children}
+  </div>
+);
+
+const Badge = ({ children, variant = "default" }: { children: React.ReactNode, variant?: 'default' | 'success' | 'warning' | 'error' }) => {
+  const variants = {
+    default: "bg-zinc-100 text-zinc-600",
+    success: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    warning: "bg-amber-50 text-amber-700 border-amber-100",
+    error: "bg-rose-50 text-rose-700 border-rose-100"
+  };
+  return (
+    <span className={cn("px-2.5 py-0.5 rounded-full text-xs font-medium border", variants[variant])}>
+      {children}
+    </span>
+  );
+};
+
+export default function App() {
+  const [plan] = useState<PlanData>(MOCK_PLAN);
+  const [weatherTab, setWeatherTab] = useState<'overview' | 'hourly'>('overview');
+
+  const getRatingVariant = (rating: string) => {
+    if (rating === '推荐') return 'success';
+    if (rating === '谨慎推荐') return 'warning';
+    return 'error';
+  };
+
+  const getRiskVariant = (level: string) => {
+    if (level === '低') return 'success';
+    if (level === '中') return 'warning';
+    return 'error';
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FA] text-zinc-900 font-sans selection:bg-emerald-100 selection:text-emerald-900">
+      {/* Header */}
+      <header className="bg-white border-b border-zinc-200 sticky top-0 z-50">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3 mb-1">
+              <h1 className="text-2xl font-black tracking-tight">{plan.plan_name}</h1>
+              <Badge variant={getRatingVariant(plan.overall_rating)}>{plan.overall_rating}</Badge>
+            </div>
+            <div className="flex items-center gap-4 text-xs text-zinc-500 font-mono">
+              <span className="flex items-center gap-1"><Clock size={12} /> {plan.created_at}</span>
+              <span className="flex items-center gap-1">ID: {plan.plan_id}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="px-4 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold hover:bg-zinc-800 transition-colors flex items-center gap-2">
+              <Navigation size={16} /> 导出策划书
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+        
+        {/* Executive Summary */}
+        <section>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="flex flex-col gap-3 border-l-4 border-l-emerald-500">
+              <div className="flex items-center gap-2 text-emerald-600 font-bold text-sm uppercase tracking-wider">
+                <Navigation size={16} /> 轨迹总览
+              </div>
+              <p className="text-sm leading-relaxed text-zinc-600">{plan.track_overview}</p>
+            </Card>
+            <Card className="flex flex-col gap-3 border-l-4 border-l-blue-500">
+              <div className="flex items-center gap-2 text-blue-600 font-bold text-sm uppercase tracking-wider">
+                <CloudSun size={16} /> 天气总览
+              </div>
+              <p className="text-sm leading-relaxed text-zinc-600">{plan.weather_overview}</p>
+            </Card>
+            <Card className="flex flex-col gap-3 border-l-4 border-l-amber-500">
+              <div className="flex items-center gap-2 text-amber-600 font-bold text-sm uppercase tracking-wider">
+                <MapPin size={16} /> 交通总览
+              </div>
+              <p className="text-sm leading-relaxed text-zinc-600">{plan.transport_overview}</p>
+            </Card>
+          </div>
+        </section>
+
+        {/* Weather Board */}
+        <section>
+          <SectionTitle title="动态天气看板" icon={CloudSun} colorClass="text-blue-600" />
+          <Card className="p-0 overflow-hidden">
+            <div className="flex border-b border-zinc-100">
+              <button 
+                onClick={() => setWeatherTab('overview')}
+                className={cn(
+                  "flex-1 py-4 text-sm font-bold transition-colors",
+                  weatherTab === 'overview' ? "bg-zinc-50 text-zinc-900 border-b-2 border-zinc-900" : "text-zinc-400 hover:text-zinc-600"
+                )}
+              >
+                详情与格点
+              </button>
+              <button 
+                onClick={() => setWeatherTab('hourly')}
+                className={cn(
+                  "flex-1 py-4 text-sm font-bold transition-colors",
+                  weatherTab === 'hourly' ? "bg-zinc-50 text-zinc-900 border-b-2 border-zinc-900" : "text-zinc-400 hover:text-zinc-600"
+                )}
+              >
+                逐小时预报
+              </button>
+            </div>
+            
+            <div className="p-6">
+              <AnimatePresence mode="wait">
+                {weatherTab === 'overview' ? (
+                  <motion.div 
+                    key="overview"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="grid grid-cols-1 lg:grid-cols-2 gap-8"
+                  >
+                    {/* Day Details */}
+                    <div className="space-y-6">
+                      <div className="flex items-end gap-4">
+                        <div className="text-5xl font-black tracking-tighter">{plan.trip_date_weather.high}°<span className="text-zinc-300">/</span>{plan.trip_date_weather.low}°</div>
+                        <div className="pb-1">
+                          <div className="text-sm font-bold">{plan.trip_date_weather.day_desc}</div>
+                          <div className="text-xs text-zinc-500">夜间: {plan.trip_date_weather.night_desc}</div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div className="flex items-center gap-2 text-zinc-600">
+                          <Wind size={16} className="text-zinc-400" />
+                          <span className="text-xs font-medium">风力: {plan.trip_date_weather.wind_level}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-zinc-600">
+                          <Droplets size={16} className="text-zinc-400" />
+                          <span className="text-xs font-medium">降水: {plan.trip_date_weather.precip}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-zinc-600">
+                          <Sun size={16} className="text-zinc-400" />
+                          <span className="text-xs font-medium">紫外线: {plan.trip_date_weather.uv_index}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-zinc-600">
+                          <Eye size={16} className="text-zinc-400" />
+                          <span className="text-xs font-medium">能见度: {plan.trip_date_weather.visibility}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Critical Grids */}
+                    <div className="bg-zinc-50 rounded-xl p-4 space-y-3">
+                      <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">关键节点格点数据</div>
+                      {plan.critical_grid_weather.map((grid, idx) => (
+                        <div key={idx} className={cn(
+                          "flex items-center justify-between p-3 rounded-lg border",
+                          grid.is_highest ? "bg-white border-amber-200 shadow-sm" : "bg-transparent border-zinc-100"
+                        )}>
+                          <div className="flex items-center gap-2">
+                            {grid.is_highest ? <TrendingUp size={14} className="text-amber-500" /> : <MapPin size={14} className="text-zinc-400" />}
+                            <span className="text-sm font-bold">{grid.location}</span>
+                          </div>
+                          <div className="flex items-center gap-4 text-xs font-mono">
+                            <span className="flex items-center gap-1"><Thermometer size={12} /> {grid.temp}</span>
+                            <span className="flex items-center gap-1"><Wind size={12} /> {grid.wind}</span>
+                            <span className="flex items-center gap-1"><Droplets size={12} /> {grid.humidity}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div 
+                    key="hourly"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="h-[300px] w-full"
+                  >
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={plan.hourly_weather}>
+                        <defs>
+                          <linearGradient id="colorTemp" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1}/>
+                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f1f1" />
+                        <XAxis 
+                          dataKey="time" 
+                          axisLine={false} 
+                          tickLine={false} 
+                          tick={{ fontSize: 10, fill: '#94a3b8' }}
+                        />
+                        <YAxis 
+                          hide 
+                          domain={['dataMin - 5', 'dataMax + 5']}
+                        />
+                        <Tooltip 
+                          contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                          labelStyle={{ fontWeight: 'bold', marginBottom: '4px' }}
+                        />
+                        <Area 
+                          type="monotone" 
+                          dataKey="temp" 
+                          stroke="#3b82f6" 
+                          strokeWidth={3}
+                          fillOpacity={1} 
+                          fill="url(#colorTemp)" 
+                          name="温度 (°C)"
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                    <div className="flex justify-between mt-4 px-2">
+                      {plan.hourly_weather.filter((_, i) => i % 2 === 0).map((h, i) => (
+                        <div key={i} className="text-center">
+                          <div className="text-[10px] font-bold text-zinc-400">{h.wind}</div>
+                          <div className="text-[10px] text-blue-500">{h.precip}% 降水</div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </Card>
+        </section>
+
+        {/* Safety & Emergency */}
+        <section>
+          <SectionTitle title="安全与应急模块" icon={ShieldAlert} colorClass="text-rose-600" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="lg:col-span-2 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-rose-50 rounded-xl border border-rose-100">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-rose-500 text-white rounded-lg">
+                    <AlertTriangle size={20} />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-rose-900">综合风险定级: {plan.safety_assessment.level}风险</div>
+                    <p className="text-xs text-rose-700">{plan.safety_assessment.description}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {plan.risk_factors.map((factor, idx) => (
+                    <span key={idx} className="px-2 py-1 bg-white text-rose-600 text-[10px] font-black uppercase tracking-tighter rounded border border-rose-200">
+                      {factor}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">具体安全隐患</h3>
+                <div className="grid grid-cols-1 gap-4">
+                  {plan.safety_issues.map((issue, idx) => (
+                    <div key={idx} className="p-4 border border-zinc-100 rounded-xl hover:border-zinc-200 transition-colors">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="font-bold text-sm flex items-center gap-2">
+                          <div className={cn(
+                            "w-2 h-2 rounded-full",
+                            issue.severity === '高' ? "bg-rose-500" : issue.severity === '中' ? "bg-amber-500" : "bg-emerald-500"
+                          )} />
+                          {issue.type}
+                        </div>
+                        <Badge variant={issue.severity === '高' ? 'error' : issue.severity === '中' ? 'warning' : 'success'}>
+                          严重程度: {issue.severity}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-zinc-600 mb-3 leading-relaxed">{issue.description}</p>
+                      <div className="flex items-start gap-2 p-2 bg-zinc-50 rounded-lg text-xs text-zinc-500 italic">
+                        <Info size={14} className="mt-0.5 flex-shrink-0" />
+                        <span>缓解措施: {issue.mitigation}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-zinc-900 text-white border-none">
+              <div className="flex items-center gap-2 mb-6 text-rose-400">
+                <PhoneCall size={20} />
+                <h3 className="font-bold">应急救援联络</h3>
+              </div>
+              <div className="space-y-4">
+                {plan.emergency_rescue_contacts.map((contact, idx) => (
+                  <div key={idx} className="p-4 bg-white/5 rounded-xl border border-white/10">
+                    <div className="text-xs text-zinc-400 mb-1">{contact.name}</div>
+                    <div className="text-lg font-mono font-bold text-white tracking-wider">{contact.phone}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-8 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl">
+                <p className="text-[10px] text-rose-300 leading-relaxed">
+                  * 遇紧急情况请保持冷静，寻找有信号的高地拨打求救电话，并报告准确的经纬度坐标。
+                </p>
+              </div>
+            </Card>
+          </div>
+        </section>
+
+        {/* Itinerary & POIs */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div>
+            <SectionTitle title="行程规划" icon={Clock} colorClass="text-emerald-600" />
+            <Card className="space-y-8 relative before:absolute before:left-[35px] before:top-10 before:bottom-10 before:w-px before:bg-zinc-100">
+              {plan.itinerary.map((item, idx) => (
+                <div key={idx} className="flex gap-6 relative">
+                  <div className="w-10 h-10 rounded-full bg-white border-2 border-emerald-500 flex items-center justify-center z-10 flex-shrink-0">
+                    <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                  </div>
+                  <div className="pt-1">
+                    <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{item.time}</div>
+                    <div className="text-sm font-bold mb-1">{item.location}</div>
+                    <p className="text-sm text-zinc-600">{item.activity}</p>
+                  </div>
+                </div>
+              ))}
+            </Card>
+          </div>
+
+          <div>
+            <SectionTitle title="途经风景点" icon={MapIcon} colorClass="text-indigo-600" />
+            <div className="grid grid-cols-1 gap-4">
+              {plan.scenic_spots.map((spot, idx) => (
+                <div key={idx}>
+                  <Card className="flex items-center justify-between group hover:border-indigo-200 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                        <Sun size={24} />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-sm">{spot.name}</h4>
+                        <div className="flex items-center gap-3 text-[10px] text-zinc-400 mt-1">
+                          <span className="flex items-center gap-1"><Clock size={10} /> {spot.best_time}</span>
+                          <span className="flex items-center gap-1"><TrendingUp size={10} /> 难度: {spot.difficulty}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <ChevronRight size={16} className="text-zinc-300 group-hover:text-indigo-500 transition-colors" />
+                  </Card>
+                </div>
+              ))}
+              <div className="p-6 border-2 border-dashed border-zinc-200 rounded-2xl flex flex-col items-center justify-center text-zinc-400 gap-2">
+                <MapPin size={24} />
+                <span className="text-xs font-medium">更多打卡点正在探索中...</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Preparation & Gear */}
+        <section>
+          <SectionTitle title="行前准备" icon={Backpack} colorClass="text-zinc-900" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <Card>
+                <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest mb-6">装备建议清单</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {plan.equipment_recommendations.map((cat, idx) => (
+                    <div key={idx} className="space-y-4">
+                      <div className="flex items-center gap-2">
+                        <div className={cn(
+                          "w-1.5 h-4 rounded-full",
+                          cat.category === '必需' ? "bg-rose-500" : cat.category === '推荐' ? "bg-blue-500" : "bg-zinc-300"
+                        )} />
+                        <span className="text-xs font-bold uppercase tracking-widest">{cat.category}</span>
+                      </div>
+                      <div className="space-y-3">
+                        {cat.items.map((item, i) => (
+                          <label key={i} className="flex items-start gap-3 group cursor-pointer">
+                            <div className="mt-0.5 w-4 h-4 rounded border border-zinc-300 flex items-center justify-center group-hover:border-emerald-500 transition-colors">
+                              <CheckCircle2 size={10} className="text-emerald-500 opacity-0 group-hover:opacity-100" />
+                            </div>
+                            <div>
+                              <div className="text-sm font-medium group-hover:text-emerald-600 transition-colors">{item.name}</div>
+                              <div className="text-[10px] text-zinc-400">{item.desc}</div>
+                            </div>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+
+            <Card className="bg-amber-50 border-amber-100">
+              <h3 className="text-sm font-bold text-amber-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <Info size={16} /> 注意事项
+              </h3>
+              <ul className="space-y-4">
+                {plan.precautions.map((tip, idx) => (
+                  <li key={idx} className="flex gap-3 text-sm text-amber-800 leading-relaxed">
+                    <span className="text-amber-400 font-bold">0{idx + 1}</span>
+                    {tip}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 pt-6 border-t border-amber-200/50 flex items-center gap-4">
+                <div className="w-10 h-10 rounded-full bg-amber-200/50 flex items-center justify-center text-amber-700">
+                  <Tent size={20} />
+                </div>
+                <div className="text-[10px] text-amber-600 font-medium">
+                  户外活动存在不确定性，请根据实际情况灵活调整计划。
+                </div>
+              </div>
+            </Card>
+          </div>
+        </section>
+
+      </main>
+
+      {/* Footer */}
+      <footer className="max-w-5xl mx-auto px-4 py-12 border-t border-zinc-200">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-2 text-zinc-400">
+            <ShieldAlert size={16} />
+            <span className="text-xs">本策划书由 AI 辅助生成，仅供参考。</span>
+          </div>
+          <div className="flex items-center gap-6 text-xs font-bold text-zinc-400 uppercase tracking-widest">
+            <a href="#" className="hover:text-zinc-900 transition-colors">免责声明</a>
+            <a href="#" className="hover:text-zinc-900 transition-colors">隐私政策</a>
+            <a href="#" className="hover:text-zinc-900 transition-colors">联系我们</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+</file>
+
+<file path="src/index.css">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply antialiased;
+  }
+}
+
+/* Custom scrollbar for horizontal weather chart */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</file>
+
+<file path="src/main.tsx">
+import {StrictMode} from 'react';
+import {createRoot} from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+</file>
+
+<file path="src/types.ts">
+import { 
+  ShieldAlert, 
+  CloudSun, 
+  MapPin, 
+  Backpack, 
+  Navigation, 
+  PhoneCall, 
+  Clock, 
+  Thermometer, 
+  Wind, 
+  Droplets, 
+  Sun, 
+  Eye,
+  AlertTriangle,
+  CheckCircle2,
+  Info
+} from 'lucide-react';
+
+export interface WeatherData {
+  time: string;
+  temp: number;
+  precip: number;
+  wind: string;
+}
+
+export interface SafetyIssue {
+  type: string;
+  severity: '低' | '中' | '高';
+  description: string;
+  mitigation: string;
+}
+
+export interface PlanData {
+  plan_name: string;
+  overall_rating: '推荐' | '谨慎推荐' | '不推荐';
+  created_at: string;
+  plan_id: string;
+  
+  track_overview: string;
+  weather_overview: string;
+  transport_overview: string;
+  
+  trip_date_weather: {
+    high: number;
+    low: number;
+    day_desc: string;
+    night_desc: string;
+    wind_level: string;
+    precip: string;
+    uv_index: string;
+    visibility: string;
+  };
+  
+  critical_grid_weather: {
+    location: string;
+    temp: string;
+    wind: string;
+    humidity: string;
+    is_highest?: boolean;
+  }[];
+  
+  hourly_weather: WeatherData[];
+  
+  safety_assessment: {
+    level: '低' | '中' | '高';
+    description: string;
+  };
+  risk_factors: string[];
+  safety_issues: SafetyIssue[];
+  emergency_rescue_contacts: {
+    name: string;
+    phone: string;
+  }[];
+  
+  itinerary: {
+    time: string;
+    location: string;
+    activity: string;
+  }[];
+  
+  scenic_spots: {
+    name: string;
+    best_time: string;
+    difficulty: string;
+  }[];
+  
+  equipment_recommendations: {
+    category: '必需' | '推荐' | '可选';
+    items: { name: string; desc: string }[];
+  }[];
+  
+  precautions: string[];
+}
+
+export const MOCK_PLAN: PlanData = {
+  plan_name: "武功山周末两日正穿",
+  overall_rating: "推荐",
+  created_at: "2024-05-20 14:30",
+  plan_id: "WG-20240520-001",
+  
+  track_overview: "全程约 28km，累计爬升 1800m+，难度等级：中等偏上。经典高山草甸景观。",
+  weather_overview: "周末两天以多云转晴为主，山顶昼夜温差大，需注意防风保暖。",
+  transport_overview: "建议高铁至萍乡北站，随后拼车前往沈子村起点，预计耗时 1.5 小时。",
+  
+  trip_date_weather: {
+    high: 22,
+    low: 8,
+    day_desc: "多云间晴",
+    night_desc: "晴朗",
+    wind_level: "3-4级",
+    precip: "5%",
+    uv_index: "强",
+    visibility: "15km"
+  },
+  
+  critical_grid_weather: [
+    { location: "起点 (沈子村)", temp: "18°C", wind: "2级", humidity: "65%" },
+    { location: "最高点 (金顶)", temp: "6°C", wind: "5-6级", humidity: "40%", is_highest: true },
+    { location: "终点 (二星级)", temp: "15°C", wind: "3级", humidity: "55%" }
+  ],
+  
+  hourly_weather: [
+    { time: "08:00", temp: 12, precip: 0, wind: "2级" },
+    { time: "10:00", temp: 16, precip: 0, wind: "3级" },
+    { time: "12:00", temp: 20, precip: 5, wind: "3级" },
+    { time: "14:00", temp: 22, precip: 10, wind: "4级" },
+    { time: "16:00", temp: 19, precip: 5, wind: "4级" },
+    { time: "18:00", temp: 14, precip: 0, wind: "3级" },
+    { time: "20:00", temp: 10, precip: 0, wind: "2级" },
+    { time: "22:00", temp: 8, precip: 0, wind: "2级" }
+  ],
+  
+  safety_assessment: {
+    level: "中",
+    description: "主要风险点在于山顶大风及快速下降的体感温度，需严格执行保暖策略。"
+  },
+  risk_factors: ["陡坡", "大风", "温差"],
+  safety_issues: [
+    { type: "失温风险", severity: "高", description: "山顶风力较大，出汗后若不及时加衣极易失温。", mitigation: "采用三层穿衣法，休息时立即穿上羽绒服或冲锋衣。" },
+    { type: "地形风险", severity: "中", description: "好汉坡段坡度较陡，碎石较多。", mitigation: "使用双登山杖，保持重心稳定，缓步下行。" }
+  ],
+  emergency_rescue_contacts: [
+    { name: "武功山景区救援队", phone: "0799-7631111" },
+    { name: "当地派出所", phone: "110" }
+  ],
+  
+  itinerary: [
+    { time: "Day 1 09:00", location: "沈子村", activity: "开始徒步上山" },
+    { time: "Day 1 12:30", location: "九龙山", activity: "路餐休息" },
+    { time: "Day 1 17:00", location: "发云界", activity: "抵达营地/客栈，观赏日落" },
+    { time: "Day 2 05:30", location: "发云界", activity: "起床观赏日出云海" },
+    { time: "Day 2 08:00", location: "发云界", activity: "出发前往金顶" },
+    { time: "Day 2 14:00", location: "金顶", activity: "抵达最高点，合影留念" }
+  ],
+  
+  scenic_spots: [
+    { name: "发云界草甸", best_time: "日落时分", difficulty: "中等" },
+    { name: "金顶云海", best_time: "清晨", difficulty: "较高" },
+    { name: "绝望坡", best_time: "午后", difficulty: "极高" }
+  ],
+  
+  equipment_recommendations: [
+    { 
+      category: "必需", 
+      items: [
+        { name: "登山鞋", desc: "高帮防水，保护脚踝" },
+        { name: "冲锋衣", desc: "防风防水，应对突发天气" },
+        { name: "头灯", desc: "备足电池，防止走夜路" }
+      ]
+    },
+    { 
+      category: "推荐", 
+      items: [
+        { name: "登山杖", desc: "减轻膝盖压力" },
+        { name: "护膝", desc: "长距离下坡必备" }
+      ]
+    },
+    { 
+      category: "可选", 
+      items: [
+        { name: "相机", desc: "记录美景" },
+        { name: "充电宝", desc: "保证通讯畅通" }
+      ]
+    }
+  ],
+  
+  precautions: [
+    "山顶水源有限，请在补给点补足水分。",
+    "请带走所有垃圾，保护高山草甸生态环境。",
+    "严禁在非指定区域露营或野外用火。"
+  ]
+};
+</file>
+
+<file path=".env.example">
+# GEMINI_API_KEY: Required for Gemini AI API calls.
+# AI Studio automatically injects this at runtime from user secrets.
+# Users configure this via the Secrets panel in the AI Studio UI.
+GEMINI_API_KEY="MY_GEMINI_API_KEY"
+
+# APP_URL: The URL where this applet is hosted.
+# AI Studio automatically injects this at runtime with the Cloud Run service URL.
+# Used for self-referential links, OAuth callbacks, and API endpoints.
+APP_URL="MY_APP_URL"
+</file>
+
+<file path=".gitignore">
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="metadata.json">
+{
+  "name": "户外策划书展示系统",
+  "description": "专业的户外活动策划书展示页面，包含天气看板、安全评估、行程规划及装备建议。",
+  "requestFramePermissions": []
+}
+</file>
+
+<file path="package.json">
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^1.29.0",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "better-sqlite3": "^12.4.1",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.8.0",
+    "tailwind-merge": "^3.5.0",
+    "vite": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
+</file>
+
+<file path="README.md">
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/2b5972a8-f0ae-4521-8d5e-0a670f6f24a7
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
+</file>
+
+<file path="tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
+}
+</file>
+
+<file path="vite.config.ts">
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import {defineConfig, loadEnv} from 'vite';
+
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, '.', '');
+  return {
+    plugins: [react(), tailwindcss()],
+    define: {
+      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+    },
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, '.'),
+      },
+    },
+    server: {
+      // HMR is disabled in AI Studio via DISABLE_HMR env var.
+      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
+      hmr: process.env.DISABLE_HMR !== 'true',
+    },
+  };
+});
+</file>
+
+</files>
